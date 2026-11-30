@@ -480,3 +480,8 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# SQLite local database (Lab I1, Misiunea 3)
+library.db
+library.db-shm
+library.db-wal
