@@ -7,14 +7,9 @@ public class LibraryContext(DbContextOptions<LibraryContext> options)
     : DbContext(options)
 {
     public DbSet<Book> Book { get; set; } = default!;
+    public DbSet<Author> Author { get; set; } = default!;
     public DbSet<Genre> Genre { get; set; } = default!;
-
-    protected override void OnModelCreating(ModelBuilder modelBuilder)
-    {
-        modelBuilder.Entity<Genre>().HasData(
-            new Genre { ID = 1, Name = "Roman" },
-            new Genre { ID = 2, Name = "Nuvelă" },
-            new Genre { ID = 3, Name = "Poezie" }
-        );
-    }
+    public DbSet<Publisher> Publisher { get; set; } = default!;
+    public DbSet<Customer> Customer { get; set; } = default!;
+    public DbSet<Order> Order { get; set; } = default!;
 }
