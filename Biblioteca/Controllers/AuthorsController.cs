@@ -40,7 +40,29 @@ namespace Biblioteca.Controllers
                 return NotFound();
             }
 
-            return View(author);
+            var books = await _context.Book
+                .Where(b => b.AuthorID == id)
+                .Select(b => new AuthorBookRow(b.Title,
+                    b.Genre != null ? b.Genre.Name : "",
+                    b.Price, b.Orders.Count))
+                .ToListAsync();
+
+            var totalOrders = await _context.Order.CountAsync(o => o.Book.AuthorID == id);
+
+            // [V4] B1: prețul mediu al cărților autorului, calculat în SQL (AVG), nu în C#
+            var averagePrice = books.Count == 0
+                ? 0m
+                : await _context.Book.Where(b => b.AuthorID == id).AverageAsync(b => b.Price);
+
+            var vm = new AuthorDetailsViewModel
+            {
+                Author = author,
+                Books = books,
+                TotalOrders = totalOrders,
+                AveragePrice = averagePrice,
+            };
+
+            return View(vm);
         }
 
         // GET: Authors/Create
