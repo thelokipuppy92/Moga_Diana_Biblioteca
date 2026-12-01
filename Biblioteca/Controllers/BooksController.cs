@@ -61,8 +61,8 @@ namespace Biblioteca.Controllers
         // GET: Books/Create
         public IActionResult Create()
         {
-            ViewData["AuthorID"] = new SelectList(_context.Author, "ID", "ID");
-            ViewData["GenreID"] = new SelectList(_context.Genre, "ID", "ID");
+            ViewData["AuthorID"] = new SelectList(_context.Author.OrderBy(a => a.LastName), "ID", "FullName");
+            ViewData["GenreID"] = new SelectList(_context.Genre.OrderBy(g => g.Name), "ID", "Name");
             return View();
         }
 
@@ -79,8 +79,8 @@ namespace Biblioteca.Controllers
                 await _context.SaveChangesAsync();
                 return RedirectToAction(nameof(Index));
             }
-            ViewData["AuthorID"] = new SelectList(_context.Author, "ID", "ID", book.AuthorID);
-            ViewData["GenreID"] = new SelectList(_context.Genre, "ID", "ID", book.GenreID);
+            ViewData["AuthorID"] = new SelectList(_context.Author.OrderBy(a => a.LastName), "ID", "FullName", book.AuthorID);
+            ViewData["GenreID"] = new SelectList(_context.Genre.OrderBy(g => g.Name), "ID", "Name", book.GenreID);
             return View(book);
         }
 
@@ -107,8 +107,8 @@ namespace Biblioteca.Controllers
                 AuthorID = book.AuthorID,
                 GenreID = book.GenreID,
             };
-            ViewData["AuthorID"] = new SelectList(_context.Author, "ID", "ID", book.AuthorID);
-            ViewData["GenreID"] = new SelectList(_context.Genre, "ID", "ID", book.GenreID);
+            ViewData["AuthorID"] = new SelectList(_context.Author.OrderBy(a => a.LastName), "ID", "FullName", book.AuthorID);
+            ViewData["GenreID"] = new SelectList(_context.Genre.OrderBy(g => g.Name), "ID", "Name", book.GenreID);
             return View(vm);
         }
 
@@ -119,8 +119,8 @@ namespace Biblioteca.Controllers
             if (id != vm.ID) return NotFound();
             if (!ModelState.IsValid)
             {
-                ViewData["AuthorID"] = new SelectList(_context.Author, "ID", "ID", vm.AuthorID);
-                ViewData["GenreID"] = new SelectList(_context.Genre, "ID", "ID", vm.GenreID);
+                ViewData["AuthorID"] = new SelectList(_context.Author.OrderBy(a => a.LastName), "ID", "FullName", vm.AuthorID);
+                ViewData["GenreID"] = new SelectList(_context.Genre.OrderBy(g => g.Name), "ID", "Name", vm.GenreID);
                 return View(vm);
             }
             var book = await _context.Book.FindAsync(id);
