@@ -21,7 +21,9 @@ namespace Biblioteca.Controllers
 
         // GET: Books
         public async Task<IActionResult> Index(string? sortOrder, string? currentFilter,
-                                               string? searchString, int? pageNumber)
+                                               string? searchString, int? pageNumber,
+                                               decimal? minPrice, decimal? maxPrice,
+                                               decimal? currentMinPrice, decimal? currentMaxPrice)
         {
             ViewData["CurrentSort"] = sortOrder;
             ViewData["TitleSortParm"] = sortOrder == "title" ? "title_desc" : "title";
@@ -32,10 +34,26 @@ namespace Biblioteca.Controllers
             else searchString = currentFilter;
             ViewData["CurrentFilter"] = searchString;
 
+            // [V3] A3: filtrul variantei — preț minim/maxim, păstrat prin paginare și sortare
+            if (minPrice.HasValue || maxPrice.HasValue)
+                pageNumber = 1;
+            else
+            {
+                minPrice = currentMinPrice;
+                maxPrice = currentMaxPrice;
+            }
+            ViewData["MinPrice"] = minPrice;
+            ViewData["MaxPrice"] = maxPrice;
+
             var books = _context.Book.AsQueryable();
 
             if (!string.IsNullOrEmpty(searchString))
                 books = books.Where(b => b.Title.Contains(searchString));
+
+            if (minPrice.HasValue)
+                books = books.Where(b => b.Price >= minPrice.Value);
+            if (maxPrice.HasValue)
+                books = books.Where(b => b.Price <= maxPrice.Value);
 
             books = sortOrder switch
             {
