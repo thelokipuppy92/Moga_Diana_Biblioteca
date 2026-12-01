@@ -17,6 +17,8 @@ public class Book
     public int? GenreID { get; set; }
     public Genre? Genre { get; set; }
 
+    public bool IsFeatured { get; set; }   // nu apare în formulare — țintă pentru overposting
+
     public ICollection<Order> Orders { get; set; } = [];
     public ICollection<Publisher> Publishers { get; set; } = [];
 }
