@@ -1,0 +1,91 @@
+@host = http://localhost:5194
+
+### 1. 
+GET {{host}}/api/v2/books
+
+### 2. 
+GET {{host}}/api/v2/books?genre=SF
+
+### 3. 
+GET {{host}}/api/v2/books?genre=SF&page=2
+
+### 4. 
+GET {{host}}/api/v2/books/3
+
+### 5. 
+GET {{host}}/api/v2/books/999
+
+### 6. 
+POST {{host}}/api/v2/books
+Content-Type: application/json
+
+{ "title": "Carte de test", "price": 25 }
+
+### 7. Trimiteți EXACT aceeași cerere încă o dată
+POST {{host}}/api/v2/books
+Content-Type: application/json
+
+{ "title": "Carte de test", "price": 25 }
+
+### 8. (înlocuiți 41 cu ID-ul vostru de la cererea 6)
+PATCH {{host}}/api/v2/books/41
+Content-Type: application/json
+
+{ "price": 30 }
+
+### 9. (înlocuiți 41 cu ID-ul vostru de la cererea 6)
+DELETE {{host}}/api/v2/books/41
+
+### 10. Trimiteți EXACT aceeași cerere încă o dată
+DELETE {{host}}/api/v2/books/41
+
+### 11.
+POST {{host}}/api/v2/books
+Content-Type: application/json
+
+{ "title": "", "price": -5 }
+
+
+### --- Misiunea 2a: aceleași cereri 2 și 4, cu controller [ApiController] ---
+
+### 2bis. (echivalentul cererii 2, prin controller)
+GET {{host}}/api/books?genre=SF
+
+### 4bis. (echivalentul cererii 4, prin controller)
+GET {{host}}/api/books/3
+
+
+### --- Misiunea 2b: validare ---
+
+### 12. Doar prețul este greșit
+POST {{host}}/api/v2/books
+Content-Type: application/json
+
+{ "title": "Carte corectă", "price": -5 }
+
+### 13. Preț greșit la modificare
+PATCH {{host}}/api/v2/books/3
+Content-Type: application/json
+
+{ "price": 0 }
+
+
+### --- Misiunea 3: Biblioteca + LLM local (Ollama) ---
+
+### Exp 1a. /pitch pentru cartea 1, prima dată
+POST {{host}}/api/v2/books/1/pitch
+
+### Exp 1b. /pitch pentru cartea 1, a doua oară
+POST {{host}}/api/v2/books/1/pitch
+
+### Exp 1c. /pitch pentru cartea 1, a treia oară
+POST {{host}}/api/v2/books/1/pitch
+
+### Exp 3. Întrebare liberă despre Rebreanu
+GET {{host}}/api/v2/ask?q=Ce cărți de Liviu Rebreanu aveți în bibliotecă și sunt disponibile?
+
+### Exp 4. /pitch pentru cartea 2 (cronometrat)
+POST {{host}}/api/v2/books/2/pitch
+
+
+
