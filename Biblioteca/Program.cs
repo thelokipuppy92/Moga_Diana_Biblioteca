@@ -56,6 +56,43 @@ app.MapPost("/api/v2/books/{id:int}/pitch", async (int id, LibraryContext db, IC
 app.MapGet("/api/v2/ask", async (string q, IChatClient ai) =>
     (await ai.GetResponseAsync(q)).Text);
 
+app.MapGet("/api/v2/readers/{id:int}/recommendations",
+    async (int id, int? top, LibraryContext db,
+           PredictionEnginePool<BookRating, BookRatingPrediction> pool) =>
+{
+    var n = Math.Clamp(top ?? 5, 1, 20);
+
+    var rated = await db.Rating.Where(r => r.ReaderId == id)
+                               .Select(r => r.BookID).ToListAsync();
+    var candidates = await db.Book.AsNoTracking()
+        .Where(b => !rated.Contains(b.ID))
+        .Select(b => new { b.ID, b.Title }).ToListAsync();
+
+    var recs = candidates
+        .Select(b => new RecommendationDto(b.ID, b.Title,
+            pool.Predict("BookRecommender",
+                new BookRating { UserId = id, BookId = b.ID }).Score, false))
+        .Where(r => !float.IsNaN(r.Score))
+        .OrderByDescending(r => r.Score)
+        .Take(n).ToList();
+
+    if (recs.Count == 0)        // cold start: R3 — cea mai mare medie, cu minimum 10 evaluări
+    {
+        const int minRatings = 10;
+        recs = await db.Rating.GroupBy(r => r.BookID)
+            .Where(g => g.Count() >= minRatings)
+            .Select(g => new { BookID = g.Key, Avg = g.Average(r => (double)r.Stars) })
+            .OrderByDescending(g => g.Avg)
+            .Take(n)
+            .Join(db.Book, g => g.BookID, b => b.ID,
+                  (g, b) => new RecommendationDto(b.ID, b.Title, (float)g.Avg, true))
+            .ToListAsync();
+    }
+
+    return TypedResults.Ok(recs);
+})
+.WithTags("Recomandări");
+
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<LibraryContext>();

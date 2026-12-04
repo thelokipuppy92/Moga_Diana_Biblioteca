@@ -88,4 +88,16 @@ GET {{host}}/api/v2/ask?q=Ce cărți de Liviu Rebreanu aveți în bibliotecă ș
 POST {{host}}/api/v2/books/2/pitch
 
 
+### --- Fișa 5, Misiunea 3: recomandări cu cold-start ---
+
+### Cititor 5 (are evaluări)
+GET {{host}}/api/v2/readers/5/recommendations
+###
+GET {{host}}/api/v2/readers/5/recommendations?top=3
+###
+
+### Cititor 999 (fără evaluări — cold start, regula R3)
+GET {{host}}/api/v2/readers/999/recommendations
+
+
 
