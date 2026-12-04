@@ -33,6 +33,10 @@ builder.Services
 
 builder.Services.AddScoped<RecommenderTrainer>();
 
+builder.Services.AddPredictionEnginePool<BookText, GenrePrediction>()
+    .FromFile(modelName: "GenreClassifier",
+              filePath: "MLModels/GenreClassifier.zip", watchForChanges: true);
+
 var app = builder.Build();
 
 app.MapLibraryApi();
