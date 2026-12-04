@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Biblioteca.Data;
 using Biblioteca.Api;
 using Biblioteca.Models;
+using Biblioteca.Services;
 using Scalar.AspNetCore;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.ML;
@@ -29,6 +30,8 @@ builder.Services
     .FromFile(modelName: "BookRecommender",
               filePath: "MLModels/BookRecommender.zip",
               watchForChanges: true);
+
+builder.Services.AddScoped<RecommenderTrainer>();
 
 var app = builder.Build();
 
